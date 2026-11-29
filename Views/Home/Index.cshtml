@@ -1,0 +1,64 @@
+@model SuleymanBerber.Models.Booking
+@{
+    ViewData["Title"] = "Kağıthane'de erkek berberi";
+    var slots = (List<string>)ViewBag.Slots;
+}
+<section class="hero" id="anasayfa">
+    <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> KAĞITHANE · HÜRRİYET MAHALLESİ</div>
+        <h1>Tarzın,<br /><em>ustasının</em><br />elinde.</h1>
+        <p class="hero-sub">İyi bir kesim, iyi hissettirir. Süleyman Berber'de kendine bir saat ayır.</p>
+        <a class="button button-gold" href="#randevu">Randevunu oluştur <span>↗</span></a>
+        <div class="hero-note"><span>✦</span> Her gün açık <b>08.00 — 20.00</b></div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Sıcak tonlarda berber dükkânı illüstrasyonu">
+        <div class="sun-disc"></div><div class="arch"></div>
+        <div class="mirror"><div class="mirror-glow"></div><div class="mirror-frame"></div></div>
+        <div class="chair"><div class="chair-head"></div><div class="chair-back"></div><div class="chair-seat"></div><div class="chair-post"></div><div class="chair-foot"></div></div>
+        <div class="plant"><i></i><i></i><i></i><i></i><span></span></div>
+        <div class="art-caption">GEL GEL, OTUR ✦</div>
+    </div>
+</section>
+
+<section class="ticker"><span>İYİ KESİM, İYİ HİSSETTİRİR</span><b>✳</b><span>MAHALLEDEN BİR BERBER</span><b>✳</b><span>HER GÜN 08.00 — 20.00</span></section>
+
+<section class="section services" id="hizmetler">
+    <div class="section-head"><div><div class="eyebrow">USTALIKLA, ÖZENLE</div><h2>Koltuğa geç,<br /><em>gerisini bize bırak.</em></h2></div><p>İster hızlı bir toparlama, ister baştan sona yenilenme. Sana en iyi hissettirecek kesim için buradayız.</p></div>
+    <div class="service-grid">
+        <article class="service-card"><span class="service-num">01 / KESİM</span><div class="service-icon">✂</div><h3>Saç kesimi</h3><p>Yüzüne ve tarzına yakışan, sana özel kesim.</p><a href="#randevu">Randevu seç <span>↗</span></a></article>
+        <article class="service-card"><span class="service-num">02 / BAKIM</span><div class="service-icon">〰</div><h3>Sakal tıraşı</h3><p>Temiz hatlar, rahatlatan sıcak havlu bakımı.</p><a href="#randevu">Randevu seç <span>↗</span></a></article>
+        <article class="service-card"><span class="service-num">03 / TAM BAKIM</span><div class="service-icon">✦</div><h3>Saç + sakal</h3><p>Baştan aşağı taze bir görünüm, tek randevuda.</p><a href="#randevu">Randevu seç <span>↗</span></a></article>
+    </div>
+</section>
+
+<section class="booking-wrap" id="randevu">
+    <div class="booking-aside"><div class="eyebrow">KOLTUĞUN HAZIR</div><h2>Gününü seç,<br /><em>yerini ayıralım.</em></h2><p>Formu doldur, randevu talebin Süleyman Berber'e ulaşsın. Randevu onayı için berber seninle iletişime geçer.</p><div class="hours"><span>ÇALIŞMA SAATLERİ</span><b>Her gün <strong>08.00 — 20.00</strong></b></div></div>
+    <div class="booking-form">
+        @if (TempData["BookingSuccess"] is string message) { <div class="alert-success">✓ @message</div> }
+        <form method="get" action="/#randevu">
+            <label for="day">Randevu günü</label>
+            <input id="day" type="date" name="day" value="@Model.Date.ToString("yyyy-MM-dd")" min="@ViewBag.MinDate" required />
+            <button class="button button-dark" type="submit">Boş saatleri göster</button>
+        </form>
+        <p>@Model.Date.ToString("dd.MM.yyyy") için uygun saatler</p>
+        @if (slots.Count == 0) { <p>Bu gün için boş saat kalmadı. Başka bir gün seçebilirsin.</p> }
+        <form asp-controller="Home" asp-action="Book" asp-fragment="randevu" method="post">
+            <input type="hidden" name="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="Date" class="field-error"></span>
+            <label asp-for="Time">Saat</label>
+            <select asp-for="Time" required><option value="">Saat seç</option>
+            @foreach (var time in slots) { <option value="@time">@time</option> }
+            </select><span asp-validation-for="Time" class="field-error"></span>
+            <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+            <label asp-for="CustomerName">Adın soyadın</label><input asp-for="CustomerName" placeholder="Örn. Ahmet Yılmaz" autocomplete="name" /><span asp-validation-for="CustomerName" class="field-error"></span>
+            <label asp-for="Phone">Telefon numaran</label><input asp-for="Phone" placeholder="05xx xxx xx xx" autocomplete="tel" inputmode="tel" /><span asp-validation-for="Phone" class="field-error"></span>
+            <button class="button button-dark" type="submit" disabled="@(slots.Count == 0)">Randevu talebi gönder <span>↗</span></button>
+            <small>Randevu saati, berber tarafından onaylandığında kesinleşir.</small>
+        </form>
+    </div>
+</section>
+
+<section class="visit section" id="konum"><div><div class="eyebrow">YAKINDA, MAHALLEDE</div><h2>Yolun düşerse,<br /><em>kahvemiz hazır.</em></h2><p>İstanbul, Kağıthane<br />Hürriyet Mahallesi</p></div><a class="map-card" href="https://maps.google.com/?q=H%C3%BCrriyet+Mahallesi+Ka%C4%9F%C4%B1thane+%C4%B0stanbul" target="_blank" rel="noopener"><span>📍</span><b>Haritada bul</b><small>Kağıthane · İstanbul</small><i>↗</i></a></section>
+
+<footer class="footer"><a class="brand" href="#anasayfa"><span class="brand-mark">S<span>✳</span></span><span>SÜLEYMAN<br /><b>BERBER</b></span></a><span>Kağıthane Hürriyet Mahallesi · Her gün 08.00—20.00</span><a asp-controller="Yonetim" asp-action="Giris" class="admin-link">Yönetim</a><span>© @DateTime.Now.Year Süleyman Berber</span></footer>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
