@@ -1,8 +1,90 @@
 @model List<SuleymanBerber.Models.Booking>
 @{ ViewData["Title"] = "Randevu yönetimi"; }
-<div class="admin-page"><div class="admin-top"><div><div class="eyebrow">SÜLEYMAN BERBER</div><h1>Randevular</h1><p class="admin-muted">Toplam @Model.Count randevu kaydı</p></div><form asp-action="Cikis" method="post"><button class="top-cta" type="submit">Çıkış yap</button></form></div>
-@if (Model.Count == 0) { <p class="admin-muted">Henüz randevu yok. Yeni talepler burada görünecek.</p> } else {
-<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>TARİH / SAAT</th><th>MÜŞTERİ</th><th>TELEFON</th><th>HİZMET</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
-@foreach (var b in Model) { <tr><td>@b.Date.ToString("dd.MM.yyyy")<br />@b.Time.ToString("HH:mm")</td><td>@b.CustomerName</td><td><a href="tel:@b.Phone">@b.Phone</a></td><td>@b.Service</td><td><span class="status">@b.Status</span></td><td class="admin-actions"><a asp-action="Duzenle" asp-route-id="@b.Id">Düzenle</a><form asp-action="Sil" asp-route-id="@b.Id" method="post" onsubmit="return confirm('Bu randevuyu silmek istiyor musun?')"><button type="submit">Sil</button></form></td></tr> }
-</tbody></table></div> }
-<p><a class="admin-link" asp-controller="Home" asp-action="Index">← Siteye dön</a></p></div>
+
+@functions {
+    private static string? WhatsAppLink(SuleymanBerber.Models.Booking booking)
+    {
+        if (booking.Status != "Onaylandı") return null;
+
+        var phone = booking.Phone.Trim();
+        var digits = new string(phone.Where(char.IsAsciiDigit).ToArray());
+
+        if (digits.StartsWith("00", StringComparison.Ordinal))
+            digits = digits[2..];
+        else if (!phone.StartsWith('+'))
+        {
+            if (digits.Length == 11 && digits[0] == '0')
+                digits = "90" + digits[1..];
+            else if (digits.Length == 10)
+                digits = "90" + digits;
+            else if (digits.Length != 12 || !digits.StartsWith("90", StringComparison.Ordinal))
+                return null;
+        }
+
+        if (digits.Length is < 10 or > 15 || digits[0] == '0' ||
+            (digits.StartsWith("90", StringComparison.Ordinal) &&
+             (digits.Length != 12 || digits[2] == '0')))
+            return null;
+
+        var message = $"Merhaba, Süleyman Berber’de {booking.Date:dd.MM.yyyy} saat {booking.Time:HH:mm} randevunuz onaylandı. Görüşmek üzere!";
+        return $"https://wa.me/{digits}?text={Uri.EscapeDataString(message)}";
+    }
+}
+
+<div class="admin-page">
+    <div class="admin-top">
+        <div>
+            <div class="eyebrow">SÜLEYMAN BERBER</div>
+            <h1>Randevular</h1>
+            <p class="admin-muted">Toplam @Model.Count randevu kaydı</p>
+        </div>
+        <form asp-action="Cikis" method="post">
+            <button class="top-cta" type="submit">Çıkış yap</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="admin-muted">Henüz randevu yok. Yeni talepler burada görünecek.</p>
+    }
+    else
+    {
+        <div style="overflow-x:auto">
+            <table class="admin-table">
+                <thead>
+                    <tr><th>TARİH / SAAT</th><th>MÜŞTERİ</th><th>TELEFON</th><th>HİZMET</th><th>DURUM</th><th>İŞLEM</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var booking in Model)
+                {
+                    var whatsapp = WhatsAppLink(booking);
+                    <tr>
+                        <td>@booking.Date.ToString("dd.MM.yyyy")<br />@booking.Time.ToString("HH:mm")</td>
+                        <td>@booking.CustomerName</td>
+                        <td><a href="tel:@booking.Phone">@booking.Phone</a></td>
+                        <td>@booking.Service</td>
+                        <td><span class="status">@booking.Status</span></td>
+                        <td>
+                            <div class="admin-actions" style="flex-wrap:wrap">
+                                <a asp-action="Duzenle" asp-route-id="@booking.Id">Düzenle</a>
+                                @if (whatsapp is not null)
+                                {
+                                    <a href="@whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp’tan bildir ↗</a>
+                                }
+                                <form asp-action="Sil" asp-route-id="@booking.Id" method="post" onsubmit="return confirm('Bu randevuyu silmek istiyor musun?')">
+                                    <button type="submit">Sil</button>
+                                </form>
+                            </div>
+                            @if (booking.Status == "Onaylandı" && whatsapp is null)
+                            {
+                                <p class="admin-muted">WhatsApp için telefon numarasını düzelt.</p>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p><a class="admin-link" asp-controller="Home" asp-action="Index">← Siteye dön</a></p>
+</div>
