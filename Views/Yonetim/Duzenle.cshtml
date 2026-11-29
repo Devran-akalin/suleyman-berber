@@ -1,0 +1,10 @@
+@model SuleymanBerber.Models.Booking
+@{ ViewData["Title"] = "Randevuyu düzenle"; }
+<div class="admin-page"><a class="admin-link" asp-action="Index">← Randevulara dön</a><div class="admin-form"><div class="eyebrow">RANDEVU #@Model.Id</div><h1>Düzenle</h1><form asp-action="Duzenle" method="post"><input asp-for="Id" type="hidden" /><input asp-for="CreatedAt" type="hidden" /><div asp-validation-summary="ModelOnly" class="field-error"></div>
+<label asp-for="CustomerName">Müşteri adı</label><input asp-for="CustomerName" /><span asp-validation-for="CustomerName" class="field-error"></span>
+<label asp-for="Phone">Telefon</label><input asp-for="Phone" /><span asp-validation-for="Phone" class="field-error"></span>
+<input asp-for="Service" type="hidden" />
+<label asp-for="Date">Tarih</label><input asp-for="Date" type="date" /><span asp-validation-for="Date" class="field-error"></span>
+<label asp-for="Time">Saat</label><input asp-for="Time" type="time" step="1800" /><span asp-validation-for="Time" class="field-error"></span>
+<label asp-for="Status">Durum</label><select asp-for="Status"><option>Bekliyor</option><option>Onaylandı</option><option>Tamamlandı</option></select>
+<button type="submit">Değişiklikleri kaydet</button></form></div></div>

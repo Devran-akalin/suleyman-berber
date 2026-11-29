@@ -1,0 +1,8 @@
+@model List<SuleymanBerber.Models.Booking>
+@{ ViewData["Title"] = "Randevu yönetimi"; }
+<div class="admin-page"><div class="admin-top"><div><div class="eyebrow">SÜLEYMAN BERBER</div><h1>Randevular</h1><p class="admin-muted">Toplam @Model.Count randevu kaydı</p></div><form asp-action="Cikis" method="post"><button class="top-cta" type="submit">Çıkış yap</button></form></div>
+@if (Model.Count == 0) { <p class="admin-muted">Henüz randevu yok. Yeni talepler burada görünecek.</p> } else {
+<div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>TARİH / SAAT</th><th>MÜŞTERİ</th><th>TELEFON</th><th>HİZMET</th><th>DURUM</th><th>İŞLEM</th></tr></thead><tbody>
+@foreach (var b in Model) { <tr><td>@b.Date.ToString("dd.MM.yyyy")<br />@b.Time.ToString("HH:mm")</td><td>@b.CustomerName</td><td><a href="tel:@b.Phone">@b.Phone</a></td><td>@b.Service</td><td><span class="status">@b.Status</span></td><td class="admin-actions"><a asp-action="Duzenle" asp-route-id="@b.Id">Düzenle</a><form asp-action="Sil" asp-route-id="@b.Id" method="post" onsubmit="return confirm('Bu randevuyu silmek istiyor musun?')"><button type="submit">Sil</button></form></td></tr> }
+</tbody></table></div> }
+<p><a class="admin-link" asp-controller="Home" asp-action="Index">← Siteye dön</a></p></div>
